@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студия 26 м² — 3D-прогулка и 3 варианта планировки</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #12161b;
+    --bar: #191f26;
+    --surface: #222a33;
+    --line: rgba(255, 255, 255, 0.11);
+    --text: #f3f1ec;
+    --muted: #98a2ac;
+    --accent: #007d72;
+    --accent-hover: #009184;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  body { display: flex; flex-direction: column; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .brand strong { font-size: 15px; letter-spacing: -0.01em; }
+  .brand span { font-size: 12px; color: var(--muted); }
+
+  .group {
+    display: flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .pill {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .pill:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .pill.active { background: var(--accent); color: #fff; }
+  .pill.pdf-link {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 6px 11px;
+  }
+  .pill.pdf-link:hover { border-color: var(--accent-hover); background: #2a3440; }
+
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 14px;
+    background: #151a20;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .subbar b { color: var(--text); font-weight: 500; }
+
+  main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+  #tour-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--bg);
+  }
+
+  .panel-view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .panel-view.active { display: block; }
+
+  .plan-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+  .plan-card {
+    background: var(--bar);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .plan-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--text); }
+  .plan-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+    background: #fff;
+  }
+
+  .renders-grid {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+  }
+  .render-card {
+    background: var(--bar);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .render-card img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+  .render-card figcaption {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .render-card figcaption b { color: var(--text); margin-right: 6px; }
+
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.92);
+    z-index: 100;
+    place-items: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  #lightbox.open { display: grid; }
+  #lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  @media (max-width: 780px) {
+    .renders-grid { grid-template-columns: 1fr; }
+    .subbar { display: none; }
+    .brand span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <strong>Студия 26 м²</strong>
+    <span>3 варианта · 3D + чертежи</span>
+  </div>
+
+  <div class="group" id="variant-tabs" role="tablist" aria-label="Варианты планировки">
+    <button class="pill" data-variant="a">Вариант A · Карен</button>
+    <button class="pill" data-variant="b">Вариант B · Михаил</button>
+    <button class="pill active" data-variant="c">Вариант C · Гибрид</button>
+  </div>
+
+  <div class="group" id="mode-tabs" role="tablist" aria-label="Режим просмотра">
+    <button class="pill active" data-mode="tour">3D-прогулка</button>
+    <button class="pill" data-mode="renders">Рендеры Cycles</button>
+    <button class="pill" data-mode="plan">План и розетки</button>
+    <a class="pill pdf-link" id="pdf-btn" href="./assets/KRD-C_комплект.pdf" target="_blank" rel="noopener">PDF-комплект ↗</a>
+  </div>
+</header>
+
+<div class="subbar">
+  <div id="variant-desc"></div>
+  <div>Внутри 3D работают все кнопки: <b>Облёт</b> · <b>День / Вечер</b> · <b>Открыть двери</b> · <b>Точки обзора</b> · <b>Сесть</b></div>
+</div>
+
+<main>
+  <iframe id="tour-frame" title="3D-прогулка по квартире" src="./c/index.html" allowfullscreen></iframe>
+
+  <section id="view-renders" class="panel-view">
+    <div class="renders-grid" id="renders-grid"></div>
+  </section>
+
+  <section id="view-plan" class="panel-view">
+    <div class="plan-wrap" id="plan-wrap"></div>
+  </section>
+</main>
+
+<div id="lightbox" title="Закрыть"><img id="lightbox-img" alt=""></div>
+
+<script>
+const VARIANTS = {
+  a: {
+    name: 'Вариант A — Карен Карапетян',
+    desc: '<b>Вариант A (Карен):</b> максимум воздуха, полноценная кровать 160×200, прямая кухня с холодильником слева, отдельный стол 800×800 и рабочий кабинет на лоджии.',
+    tour: './a/index.html',
+    pdf: './assets/KRD-A_комплект.pdf',
+    plan: './assets/plan_a.png',
+    sockets: './assets/sockets_a.png',
+    renders: [
+      { id: 'V01', title: 'Общий вид от прихожей к лоджии (день)', src: './assets/render_a_V01.png' },
+      { id: 'V02', title: 'Кухня и обеденная зона от окна (день)', src: './assets/render_a_V02.png' },
+      { id: 'V03', title: 'Спальная зона и ТВ (вечер)', src: './assets/render_a_V03.png' },
+      { id: 'V04', title: 'Санузел от входа (вечер)', src: './assets/render_a_V04.png' },
+    ],
+  },
+  b: {
+    name: 'Вариант B — Михаил Шапошников',
+    desc: '<b>Вариант B (Михаил):</b> «кухня-невидимка» с пеналом-экраном справа, кровать 140×200 с зонирующей шторой, кресло для одежды и панорамная барная/рабочая стойка 2200×500 вдоль окон.',
+    tour: './b/index.html',
+    pdf: './assets/KRD-B_комплект.pdf',
+    plan: './assets/plan_b.png',
+    sockets: './assets/sockets_b.png',
+    renders: [
+      { id: 'V01', title: 'Общий вид от прихожей к окнам (день)', src: './assets/render_b_V01.png' },
+      { id: 'V02', title: 'Кухня-невидимка от лоджии (день)', src: './assets/render_b_V02.png' },
+      { id: 'V03', title: 'Спальная ниша (вечер)', src: './assets/render_b_V03.png' },
+      { id: 'V04', title: 'Санузел от входа (вечер)', src: './assets/render_b_V04.png' },
+    ],
+  },
+  c: {
+    name: 'Вариант C — Гибрид под максимальный чек аренды',
+    desc: '<b>Вариант C (Гибрид):</b> кухня-невидимка с пеналом справа + полноценная кровать 160×200 с подъёмным механизмом + стол 800×800 + рабочее место 1300×600 и кресло-лаунж на лоджии.',
+    tour: './c/index.html',
+    pdf: './assets/KRD-C_комплект.pdf',
+    plan: './assets/plan_c.png',
+    sockets: './assets/sockets_c.png',
+    renders: [
+      { id: 'V01', title: 'Общий вид от прихожей к лоджии (день)', src: './assets/render_c_V01.png' },
+      { id: 'V02', title: 'Кухня-невидимка и стол от окна (день)', src: './assets/render_c_V02.png' },
+      { id: 'V03', title: 'Спальная зона и ТВ (вечер)', src: './assets/render_c_V03.png' },
+      { id: 'V04', title: 'Санузел от входа (вечер)', src: './assets/render_c_V04.png' },
+    ],
+  },
+};
+
+const frame = document.getElementById('tour-frame');
+const descEl = document.getElementById('variant-desc');
+const pdfBtn = document.getElementById('pdf-btn');
+const viewRenders = document.getElementById('view-renders');
+const viewPlan = document.getElementById('view-plan');
+const rendersGrid = document.getElementById('renders-grid');
+const planWrap = document.getElementById('plan-wrap');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+
+let activeVariant = 'c';
+let activeMode = 'tour';
+
+function parseHash() {
+  const h = location.hash.replace('#', '').toLowerCase();
+  const [v, m] = h.split('-');
+  if (VARIANTS[v]) activeVariant = v;
+  if (['tour', 'renders', 'plan'].includes(m)) activeMode = m;
+}
+
+function updateUI() {
+  const cfg = VARIANTS[activeVariant];
+  descEl.innerHTML = cfg.desc;
+  pdfBtn.href = cfg.pdf;
+
+  document.querySelectorAll('#variant-tabs .pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.variant === activeVariant);
+  });
+  document.querySelectorAll('#mode-tabs .pill[data-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === activeMode);
+  });
+
+  if (frame.getAttribute('src') !== cfg.tour) {
+    frame.setAttribute('src', cfg.tour);
+  }
+
+  frame.style.display = activeMode === 'tour' ? 'block' : 'none';
+  viewRenders.classList.toggle('active', activeMode === 'renders');
+  viewPlan.classList.toggle('active', activeMode === 'plan');
+
+  rendersGrid.innerHTML = cfg.renders.map(r => `
+    <figure class="render-card" data-src="${r.src}">
+      <img src="${r.src}" alt="${r.title}" loading="lazy">
+      <figcaption><b>${r.id}</b>${r.title}</figcaption>
+    </figure>
+  `).join('');
+
+  planWrap.innerHTML = `
+    <div class="plan-card">
+      <h3>План расстановки мебели и оборудования (АР-04) — ${cfg.name}</h3>
+      <img src="${cfg.plan}" alt="План расстановки мебели">
+    </div>
+    <div class="plan-card">
+      <h3>План розеток (ЭЛ-03) — ${cfg.name}</h3>
+      <img src="${cfg.sockets}" alt="План розеток">
+    </div>
+  `;
+
+  history.replaceState(null, '', `#${activeVariant}-${activeMode}`);
+}
+
+document.getElementById('variant-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-variant]');
+  if (!btn) return;
+  activeVariant = btn.dataset.variant;
+  updateUI();
+});
+
+document.getElementById('mode-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  activeMode = btn.dataset.mode;
+  updateUI();
+});
+
+rendersGrid.addEventListener('click', (e) => {
+  const card = e.target.closest('.render-card');
+  if (!card) return;
+  lightboxImg.src = card.dataset.src;
+  lightbox.classList.add('open');
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+
+parseHash();
+updateUI();
+</script>
+</body>
+</html>
